@@ -1,0 +1,1014 @@
+================================================================================
+                    STOCKZEN - COMPREHENSIVE TEST CASES
+================================================================================
+Project   : StockZen - AI-Powered Stock Prediction Platform
+Algorithm : Advanced Sector+Sentiment XGBoost
+Stack     : React.js | Node.js (Express) | Flask (Python ML) | MongoDB
+Total Test Cases : 97
+================================================================================
+
+
+================================================================================
+MODULE 1: AUTHENTICATION (/api/auth)
+================================================================================
+
+1.1 User Registration (POST /api/auth/register)
+--------------------------------------------------------------------------------
+TC ID     : AUTH-01
+Test Case : Register with valid details
+Input     : { name: "John", email: "john@test.com", phone: "9876543210", password: "Pass@123" }
+Expected  : 201 - User created, OTP sent, returns userId
+Status    :
+
+TC ID     : AUTH-02
+Test Case : Register with existing email
+Input     : Email already in DB
+Expected  : 400 - "User already exists"
+Status    :
+
+TC ID     : AUTH-03
+Test Case : Register with existing phone
+Input     : Phone already in DB
+Expected  : 400 - "User already exists"
+Status    :
+
+TC ID     : AUTH-04
+Test Case : Register with missing name
+Input     : name field omitted
+Expected  : 400 - Validation error
+Status    :
+
+TC ID     : AUTH-05
+Test Case : Register with invalid email format
+Input     : email: "notanemail"
+Expected  : 400 - Validation error
+Status    :
+
+TC ID     : AUTH-06
+Test Case : Register with short password
+Input     : password: "123" (< 6 chars)
+Expected  : 400 - Validation error
+Status    :
+
+TC ID     : AUTH-07
+Test Case : Register with missing phone
+Input     : phone field omitted
+Expected  : 400 - Validation error (required for non-Google users)
+Status    :
+
+TC ID     : AUTH-08
+Test Case : Register with empty body
+Input     : {}
+Expected  : 400 - Validation error
+Status    :
+
+
+1.2 OTP Verification (POST /api/auth/verify-otp)
+--------------------------------------------------------------------------------
+TC ID     : AUTH-09
+Test Case : Verify with correct OTP
+Input     : Valid userId + correct otp
+Expected  : 200 - Returns JWT token, user marked verified
+Status    :
+
+TC ID     : AUTH-10
+Test Case : Verify with incorrect OTP
+Input     : Valid userId + wrong otp
+Expected  : 400 - "Invalid OTP"
+Status    :
+
+TC ID     : AUTH-11
+Test Case : Verify with expired OTP
+Input     : OTP older than expiry time
+Expected  : 400 - "OTP has expired"
+Status    :
+
+TC ID     : AUTH-12
+Test Case : Verify with invalid userId
+Input     : Non-existent userId
+Expected  : 404 - "User not found"
+Status    :
+
+TC ID     : AUTH-13
+Test Case : Verify without OTP field
+Input     : { userId: "..." }
+Expected  : 400 - Validation error
+Status    :
+
+
+1.3 Resend OTP (POST /api/auth/resend-otp)
+--------------------------------------------------------------------------------
+TC ID     : AUTH-14
+Test Case : Resend OTP for valid user
+Input     : Valid userId
+Expected  : 200 - New OTP generated and sent
+Status    :
+
+TC ID     : AUTH-15
+Test Case : Resend OTP for invalid user
+Input     : Non-existent userId
+Expected  : 404 - "User not found"
+Status    :
+
+
+1.4 Login (POST /api/auth/login)
+--------------------------------------------------------------------------------
+TC ID     : AUTH-16
+Test Case : Login with valid credentials
+Input     : Correct email + password
+Expected  : 200 - Returns JWT token + user data + subscription info
+Status    :
+
+TC ID     : AUTH-17
+Test Case : Login with wrong password
+Input     : Correct email, wrong password
+Expected  : 400 - "Invalid credentials"
+Status    :
+
+TC ID     : AUTH-18
+Test Case : Login with non-existent email
+Input     : Unregistered email
+Expected  : 400 - "Invalid credentials"
+Status    :
+
+TC ID     : AUTH-19
+Test Case : Login with unverified account
+Input     : User not yet OTP-verified
+Expected  : 403 - "Please verify your account"
+Status    :
+
+TC ID     : AUTH-20
+Test Case : Login with Google OAuth user (no password)
+Input     : OAuth user's email + any password
+Expected  : 400 - "Invalid credentials" (no password set)
+Status    :
+
+TC ID     : AUTH-21
+Test Case : Login with empty body
+Input     : {}
+Expected  : 400 - Validation error
+Status    :
+
+
+1.5 Google OAuth
+--------------------------------------------------------------------------------
+TC ID     : AUTH-22
+Test Case : Google OAuth - new user
+Input     : New Google profile
+Expected  : User created, redirected to frontend with token
+Status    :
+
+TC ID     : AUTH-23
+Test Case : Google OAuth - existing user (same email)
+Input     : Google profile with email already in DB
+Expected  : Google ID linked to existing account, login success
+Status    :
+
+TC ID     : AUTH-24
+Test Case : Google OAuth - returning user
+Input     : User with Google ID already linked
+Expected  : Login success, redirected with token
+Status    :
+
+TC ID     : AUTH-25
+Test Case : Google OAuth - failure
+Input     : Invalid/revoked Google token
+Expected  : Redirected to /login?error=google_auth_failed
+Status    :
+
+
+1.6 Token Verification (GET /api/auth/verify-token)
+--------------------------------------------------------------------------------
+TC ID     : AUTH-26
+Test Case : Verify valid token
+Input     : Valid JWT in Authorization header
+Expected  : 200 - { valid: true, user: {...} }
+Status    :
+
+TC ID     : AUTH-27
+Test Case : Verify expired token
+Input     : Expired JWT
+Expected  : 401 - { valid: false }
+Status    :
+
+TC ID     : AUTH-28
+Test Case : Verify malformed token
+Input     : Random string as token
+Expected  : 401 - { valid: false }
+Status    :
+
+TC ID     : AUTH-29
+Test Case : No token provided
+Input     : Missing Authorization header
+Expected  : 401 - "No token, authorization denied"
+Status    :
+
+
+1.7 Get Current User (GET /api/auth/me)
+--------------------------------------------------------------------------------
+TC ID     : AUTH-30
+Test Case : Get user with valid token
+Input     : Valid JWT
+Expected  : 200 - User data (excluding password) with subscription status
+Status    :
+
+TC ID     : AUTH-31
+Test Case : Get user with expired subscription
+Input     : User whose subscription.endDate has passed
+Expected  : 200 - subscription.isActive set to false
+Status    :
+
+
+================================================================================
+MODULE 2: STOCK DATA (/api/stocks)
+================================================================================
+
+2.1 Popular Stocks (GET /api/stocks/popular)
+--------------------------------------------------------------------------------
+TC ID     : STK-01
+Test Case : Fetch popular stocks - normal
+Input     : No params
+Expected  : 200 - Array of 11 Indian stock objects with price, change, symbol
+Status    :
+
+TC ID     : STK-02
+Test Case : Fetch popular stocks - partial API failure
+Input     : Some Yahoo Finance tickers fail
+Expected  : 200 - Returns available stocks (< 11), logs missing symbols
+Status    :
+
+TC ID     : STK-03
+Test Case : Fetch popular stocks - all APIs down
+Input     : Both Yahoo Finance and Python API unavailable
+Expected  : 503 - "Stock data temporarily unavailable"
+Status    :
+
+TC ID     : STK-04
+Test Case : Fetch popular stocks - cache hit
+Input     : Same request within 60 seconds
+Expected  : 200 - Returns cached data without external API calls
+Status    :
+
+
+2.2 Search Stocks (GET /api/stocks/search/:query)
+--------------------------------------------------------------------------------
+TC ID     : STK-05
+Test Case : Search with valid query
+Input     : query: "reliance"
+Expected  : 200 - Array with matching stock { symbol, name }
+Status    :
+
+TC ID     : STK-06
+Test Case : Search with partial query
+Input     : query: "tat"
+Expected  : 200 - Returns TATAMOTORS and any matching symbols
+Status    :
+
+TC ID     : STK-07
+Test Case : Search with no results
+Input     : query: "zzzzz"
+Expected  : 200 - Empty array []
+Status    :
+
+TC ID     : STK-08
+Test Case : Search by company name
+Input     : query: "infosys"
+Expected  : 200 - Returns INFY with its details
+Status    :
+
+TC ID     : STK-09
+Test Case : Case-insensitive search
+Input     : query: "WIPRO" vs query: "wipro"
+Expected  : Both return same results
+Status    :
+
+
+2.3 Get Stock by Symbol (GET /api/stocks/:symbol)
+--------------------------------------------------------------------------------
+TC ID     : STK-10
+Test Case : Fetch valid BSE stock
+Input     : symbol: "RELIANCE.BSE"
+Expected  : 200 - Stock data with price, change, changePercent, high, low
+Status    :
+
+TC ID     : STK-11
+Test Case : Fetch with auth token
+Input     : Valid JWT + valid symbol
+Expected  : 200 - Returns stock data
+Status    :
+
+TC ID     : STK-12
+Test Case : Fetch without auth token
+Input     : No JWT in header
+Expected  : 401 - Authorization denied
+Status    :
+
+TC ID     : STK-13
+Test Case : Fetch invalid symbol
+Input     : symbol: "INVALID.BSE"
+Expected  : 500 or empty data - Error response
+Status    :
+
+TC ID     : STK-14
+Test Case : BSE to Yahoo Finance ticker mapping
+Input     : symbol: "TATAMOTORS.BSE"
+Expected  : Correctly maps to TMPV.BO and fetches data
+Status    :
+
+TC ID     : STK-15
+Test Case : In-flight deduplication
+Input     : Two concurrent requests for same symbol
+Expected  : Only one external API call made
+Status    :
+
+
+================================================================================
+MODULE 3: PREDICTIONS (/api/predictions)
+================================================================================
+
+3.1 Get Prediction (GET /api/predictions/:symbol)
+--------------------------------------------------------------------------------
+TC ID     : PRED-01
+Test Case : Valid prediction request
+Input     : symbol: "RELIANCE.BSE"
+Expected  : 200 - { symbol, currentPrice, targetPrice, confidence, expectedReturn, factors[], sentimentScore, sentimentLabel }
+Status    :
+
+TC ID     : PRED-02
+Test Case : Prediction response structure
+Input     : Any valid symbol
+Expected  : Response includes all 4 factors: Technical Analysis, News Sentiment, Market Context, AI Model Confidence
+Status    :
+
+TC ID     : PRED-03
+Test Case : Risk classification - High
+Input     : expectedReturn > 5%
+Expected  : risk: "High"
+Status    :
+
+TC ID     : PRED-04
+Test Case : Risk classification - Medium
+Input     : 2% < expectedReturn <= 5%
+Expected  : risk: "Medium"
+Status    :
+
+TC ID     : PRED-05
+Test Case : Risk classification - Low
+Input     : expectedReturn <= 2%
+Expected  : risk: "Low"
+Status    :
+
+TC ID     : PRED-06
+Test Case : Sentiment label mapping
+Input     : Various sentiment scores
+Expected  : Correctly returns "Positive", "Negative", or "Neutral"
+Status    :
+
+TC ID     : PRED-07
+Test Case : Python ML API unavailable
+Input     : Flask server not running
+Expected  : 503 - "Prediction service unavailable" with hint to start Python server
+Status    :
+
+TC ID     : PRED-08
+Test Case : Python API returns error
+Input     : ML API returns { error: "..." }
+Expected  : 400 - Error message forwarded
+Status    :
+
+TC ID     : PRED-09
+Test Case : Invalid symbol for ML model
+Input     : Symbol with no trained model
+Expected  : 500 - Error from ML service
+Status    :
+
+
+================================================================================
+MODULE 4: NEWS (/api/news)
+================================================================================
+
+4.1 Market News (GET /api/news/market)
+--------------------------------------------------------------------------------
+TC ID     : NEWS-01
+Test Case : Fetch market news - authenticated
+Input     : Valid JWT
+Expected  : 200 - Array of <= 30 news items with { id, headline, summary, sentiment, source, datetime, url }
+Status    :
+
+TC ID     : NEWS-02
+Test Case : Fetch market news - unauthenticated
+Input     : No JWT
+Expected  : 401 - Authorization denied
+Status    :
+
+TC ID     : NEWS-03
+Test Case : Market news - cache hit
+Input     : Request within 5-minute cache window
+Expected  : 200 - Returns cached data, no Tradient API call
+Status    :
+
+TC ID     : NEWS-04
+Test Case : Market news - cache expired
+Input     : Request after 5-minute cache window
+Expected  : 200 - Fresh data from Tradient API
+Status    :
+
+TC ID     : NEWS-05
+Test Case : Market news - Tradient API down
+Input     : API timeout or error
+Expected  : 500 - "Failed to fetch market news"
+Status    :
+
+
+4.2 Company News (GET /api/news/:symbol)
+--------------------------------------------------------------------------------
+TC ID     : NEWS-06
+Test Case : Company news - valid symbol
+Input     : symbol: "RELIANCE.BSE"
+Expected  : 200 - Array of <= 15 news items strictly matching Reliance
+Status    :
+
+TC ID     : NEWS-07
+Test Case : Company news - symbol with no news
+Input     : Symbol with no matching articles
+Expected  : 200 - Empty array []
+Status    :
+
+TC ID     : NEWS-08
+Test Case : Company news - strict filtering
+Input     : symbol: "TCS.BSE"
+Expected  : Only TCS-related articles returned (no Tata Motors or other Tata companies)
+Status    :
+
+TC ID     : NEWS-09
+Test Case : News item format
+Input     : Any valid response
+Expected  : Each item has id, headline, summary, sentiment, source, datetime, url, category, symbol, sector
+Status    :
+
+TC ID     : NEWS-10
+Test Case : Company symbol cleaning
+Input     : symbol: "TATAMOTORS.BSE"
+Expected  : Correctly cleaned to TATAMOTORS, maps via COMPANY_SEARCH_MAP
+Status    :
+
+
+================================================================================
+MODULE 5: PAYMENTS (/api/payments)
+================================================================================
+
+5.1 Process Payment (POST /api/payments/process)
+--------------------------------------------------------------------------------
+TC ID     : PAY-01
+Test Case : Process weekly payment
+Input     : { plan: "weekly", amount: 99, paymentMethod: "card" }
+Expected  : 200 - { success: true, transactionId, subscription: { endDate: +7 days } }
+Status    :
+
+TC ID     : PAY-02
+Test Case : Process monthly payment
+Input     : { plan: "monthly", amount: 299 }
+Expected  : 200 - Subscription endDate is +1 month from now
+Status    :
+
+TC ID     : PAY-03
+Test Case : Process yearly payment
+Input     : { plan: "yearly", amount: 2999 }
+Expected  : 200 - Subscription endDate is +1 year from now
+Status    :
+
+TC ID     : PAY-04
+Test Case : Payment without auth
+Input     : No JWT
+Expected  : 401 - Authorization denied
+Status    :
+
+TC ID     : PAY-05
+Test Case : Payment for non-existent user
+Input     : Valid JWT but user deleted from DB
+Expected  : 404 - "User not found"
+Status    :
+
+TC ID     : PAY-06
+Test Case : User subscription updated
+Input     : After successful payment
+Expected  : User document in DB has subscription.isActive: true
+Status    :
+
+TC ID     : PAY-07
+Test Case : Subscription record created
+Input     : After successful payment
+Expected  : New Subscription document created with status: "active"
+Status    :
+
+
+5.2 Verify Payment (GET /api/payments/verify/:paymentId)
+--------------------------------------------------------------------------------
+TC ID     : PAY-08
+Test Case : Verify existing payment
+Input     : Valid transactionId
+Expected  : 200 - { status: "active", verified: true, subscription }
+Status    :
+
+TC ID     : PAY-09
+Test Case : Verify non-existent payment
+Input     : Invalid transactionId
+Expected  : 404 - "Payment not found"
+Status    :
+
+
+5.3 Payment History (GET /api/payments/history)
+--------------------------------------------------------------------------------
+TC ID     : PAY-10
+Test Case : Get payment history - user with payments
+Input     : Logged-in user with past subscriptions
+Expected  : 200 - Array of subscription records, sorted newest first
+Status    :
+
+TC ID     : PAY-11
+Test Case : Get payment history - new user
+Input     : User with no payments
+Expected  : 200 - Empty array []
+Status    :
+
+
+================================================================================
+MODULE 6: SUBSCRIPTIONS (/api/subscription)
+================================================================================
+
+6.1 Get Subscription (GET /api/subscription)
+--------------------------------------------------------------------------------
+TC ID     : SUB-01
+Test Case : Get active subscription
+Input     : User with active, non-expired subscription
+Expected  : 200 - Subscription details with isActive: true
+Status    :
+
+TC ID     : SUB-02
+Test Case : Get expired subscription
+Input     : User whose endDate has passed
+Expected  : 200 - Returns subscription with isActive: false (auto-expired)
+Status    :
+
+TC ID     : SUB-03
+Test Case : No subscription found
+Input     : User without any subscription
+Expected  : 404 - "No subscription found"
+Status    :
+
+TC ID     : SUB-04
+Test Case : Subscription auto-expiry
+Input     : Fetching after endDate
+Expected  : DB updated: Subscription.status -> "expired", user.subscription.isActive -> false
+Status    :
+
+
+6.2 Create Subscription (POST /api/subscription)
+--------------------------------------------------------------------------------
+TC ID     : SUB-05
+Test Case : Create weekly subscription
+Input     : { plan: "weekly" }
+Expected  : 200 - Subscription endDate +7 days, isActive: true
+Status    :
+
+TC ID     : SUB-06
+Test Case : Create monthly subscription
+Input     : { plan: "monthly" }
+Expected  : 200 - Subscription endDate +1 month
+Status    :
+
+TC ID     : SUB-07
+Test Case : Create yearly subscription
+Input     : { plan: "yearly" }
+Expected  : 200 - Subscription endDate +1 year
+Status    :
+
+TC ID     : SUB-08
+Test Case : Create with invalid plan
+Input     : { plan: "biweekly" }
+Expected  : 400 - Validation error (not in enum)
+Status    :
+
+
+6.3 Cancel Subscription (POST /api/subscription/cancel)
+--------------------------------------------------------------------------------
+TC ID     : SUB-09
+Test Case : Cancel active subscription
+Input     : User with isActive: true
+Expected  : 200 - "Subscription cancelled successfully", DB status -> "cancelled"
+Status    :
+
+TC ID     : SUB-10
+Test Case : Cancel already inactive
+Input     : User with isActive: false
+Expected  : 400 - "No active subscription to cancel"
+Status    :
+
+
+================================================================================
+MODULE 7: ADMIN (/api/admin)
+================================================================================
+
+TC ID     : ADM-01
+Test Case : Get all users - admin
+Input     : Admin JWT
+Expected  : 200 - Array of users (without passwords)
+Status    :
+
+TC ID     : ADM-02
+Test Case : Get all users - non-admin
+Input     : Regular user JWT
+Expected  : 403 - "Access denied. Admin only."
+Status    :
+
+TC ID     : ADM-03
+Test Case : Get all subscriptions - admin
+Input     : Admin JWT
+Expected  : 200 - Array of subscriptions with populated user info
+Status    :
+
+TC ID     : ADM-04
+Test Case : Get dashboard stats - admin
+Input     : Admin JWT
+Expected  : 200 - { totalUsers, activeSubscriptions, totalRevenue }
+Status    :
+
+TC ID     : ADM-05
+Test Case : Get dashboard stats - non-admin
+Input     : Regular user JWT
+Expected  : 403 - "Access denied. Admin only."
+Status    :
+
+
+================================================================================
+MODULE 8: AUTH MIDDLEWARE
+================================================================================
+
+TC ID     : MID-01
+Test Case : Valid JWT - pass through
+Input     : Authorization: Bearer <valid_token>
+Expected  : req.userId and req.user populated, next() called
+Status    :
+
+TC ID     : MID-02
+Test Case : Missing token
+Input     : No Authorization header
+Expected  : 401 - "No token, authorization denied"
+Status    :
+
+TC ID     : MID-03
+Test Case : Invalid/malformed token
+Input     : Authorization: Bearer garbage
+Expected  : 401 - "Token is not valid"
+Status    :
+
+TC ID     : MID-04
+Test Case : Token for deleted user
+Input     : Valid JWT but user no longer in DB
+Expected  : 401 - "Token is not valid"
+Status    :
+
+TC ID     : MID-05
+Test Case : Subscription middleware - active subscription
+Input     : User with valid, non-expired subscription
+Expected  : next() called
+Status    :
+
+TC ID     : MID-06
+Test Case : Subscription middleware - no subscription
+Input     : User without subscription
+Expected  : 403 - "Premium subscription required"
+Status    :
+
+TC ID     : MID-07
+Test Case : Subscription middleware - expired subscription
+Input     : User with past endDate
+Expected  : 403 - "Your subscription has expired", DB auto-updated
+Status    :
+
+
+================================================================================
+MODULE 9: ML MODEL API (Flask - Port 5001)
+================================================================================
+
+9.1 Health Check (GET /health)
+--------------------------------------------------------------------------------
+TC ID     : ML-01
+Test Case : Health check
+Input     : None
+Expected  : 200 - { status: "running", service: "stock-prediction-api" }
+Status    :
+
+
+9.2 Prediction (GET /predict/:symbol)
+--------------------------------------------------------------------------------
+TC ID     : ML-02
+Test Case : Predict for valid BSE symbol
+Input     : symbol: "RELIANCE.BSE"
+Expected  : 200 - { symbol, prediction, current_price, confidence, model_used, sentiment_score, sentiment_label, news_articles_analyzed }
+Status    :
+
+TC ID     : ML-03
+Test Case : BSE to BO ticker mapping
+Input     : symbol: "TATAMOTORS.BSE"
+Expected  : Uses BSE_TO_BO_MAP, fetches data as .BO symbol
+Status    :
+
+TC ID     : ML-04
+Test Case : Model caching
+Input     : Second request for same symbol
+Expected  : Model loaded from MODEL_CACHE, not disk
+Status    :
+
+TC ID     : ML-05
+Test Case : Sentiment adjustment applied
+Input     : Non-zero sentiment_score
+Expected  : adjusted_prediction != raw_prediction (up to +/-0.5% adjustment)
+Status    :
+
+TC ID     : ML-06
+Test Case : Symbol with no trained model
+Input     : Symbol not in model/ directory
+Expected  : 500 - Error response
+Status    :
+
+TC ID     : ML-07
+Test Case : Yahoo Finance data unavailable
+Input     : yfinance fetch fails
+Expected  : 500 - Error response
+Status    :
+
+
+9.3 Quote (GET /quote/:symbol)
+--------------------------------------------------------------------------------
+TC ID     : ML-08
+Test Case : Quote for valid symbol
+Input     : symbol: "TCS.BSE"
+Expected  : 200 - { symbol, price, change, changePercent, high, low, open, previousClose, volume }
+Status    :
+
+TC ID     : ML-09
+Test Case : Quote with BSE mapping
+Input     : symbol: "SBI.BSE"
+Expected  : Correctly maps to SBIN.BO, returns price data
+Status    :
+
+TC ID     : ML-10
+Test Case : Quote for invalid symbol
+Input     : symbol: "INVALID"
+Expected  : 500 - Error response
+Status    :
+
+
+================================================================================
+MODULE 10: FRONTEND - UI & ROUTING
+================================================================================
+
+10.1 Public Routes
+--------------------------------------------------------------------------------
+TC ID     : UI-01
+Test Case : Home page loads
+Steps     : Navigate to /
+Expected  : HomePage renders with header and footer
+Status    :
+
+TC ID     : UI-02
+Test Case : Login page loads
+Steps     : Navigate to /login
+Expected  : Login form displayed with email/password fields
+Status    :
+
+TC ID     : UI-03
+Test Case : Register page loads
+Steps     : Navigate to /register
+Expected  : Registration form with name, email, phone, password fields
+Status    :
+
+TC ID     : UI-04
+Test Case : Google OAuth button
+Steps     : Click "Sign in with Google"
+Expected  : Redirects to Google consent screen
+Status    :
+
+
+10.2 Protected Routes
+--------------------------------------------------------------------------------
+TC ID     : UI-05
+Test Case : Dashboard - unauthenticated
+Steps     : Navigate to /dashboard without login
+Expected  : Redirected to /login
+Status    :
+
+TC ID     : UI-06
+Test Case : Dashboard - authenticated
+Steps     : Navigate to /dashboard with valid session
+Expected  : Dashboard renders with popular stocks list
+Status    :
+
+TC ID     : UI-07
+Test Case : Company page - unauthenticated
+Steps     : Navigate to /company/RELIANCE.BSE without login
+Expected  : Redirected to /login
+Status    :
+
+TC ID     : UI-08
+Test Case : Company page - authenticated
+Steps     : Navigate to /company/RELIANCE.BSE with valid session
+Expected  : Company details, chart, and news displayed
+Status    :
+
+TC ID     : UI-09
+Test Case : Subscription page - protected
+Steps     : Navigate to /subscription without login
+Expected  : Redirected to /login
+Status    :
+
+TC ID     : UI-10
+Test Case : Payment page - protected
+Steps     : Navigate to /payment without login
+Expected  : Redirected to /login
+Status    :
+
+
+10.3 Subscription-Required Routes
+--------------------------------------------------------------------------------
+TC ID     : UI-11
+Test Case : Prediction page - no subscription
+Steps     : Navigate to /prediction/RELIANCE.BSE without active subscription
+Expected  : Redirected to /subscription
+Status    :
+
+TC ID     : UI-12
+Test Case : Prediction page - with subscription
+Steps     : Navigate to /prediction/RELIANCE.BSE with active subscription
+Expected  : Prediction details displayed with AI factors
+Status    :
+
+TC ID     : UI-13
+Test Case : Prediction page - unauthenticated
+Steps     : Navigate to /prediction/RELIANCE.BSE without login
+Expected  : Redirected to /login (checked before subscription)
+Status    :
+
+
+10.4 Auth Flow
+--------------------------------------------------------------------------------
+TC ID     : UI-14
+Test Case : Successful registration flow
+Steps     : Fill form -> Submit -> Enter OTP -> Verify
+Expected  : User registered, redirected to login
+Status    :
+
+TC ID     : UI-15
+Test Case : Successful login flow
+Steps     : Enter email + password -> Submit
+Expected  : JWT stored in localStorage, redirected to Dashboard
+Status    :
+
+TC ID     : UI-16
+Test Case : Google OAuth success
+Steps     : Click Google sign-in -> Approve -> Callback
+Expected  : Token received via /auth-success, redirected to Dashboard
+Status    :
+
+TC ID     : UI-17
+Test Case : Logout
+Steps     : Click Logout
+Expected  : localStorage cleared, redirected to Home
+Status    :
+
+
+================================================================================
+MODULE 11: INTEGRATION TESTS
+================================================================================
+
+TC ID     : INT-01
+Test Case : Full registration -> login -> view stocks
+Steps     : Register -> Verify OTP -> Login -> Load Dashboard
+Expected  : All stocks visible on Dashboard with live prices
+Status    :
+
+TC ID     : INT-02
+Test Case : Full prediction flow
+Steps     : Login -> Subscribe -> Pay -> View Prediction
+Expected  : Prediction page shows AI analysis with all 4 factors
+Status    :
+
+TC ID     : INT-03
+Test Case : Backend <-> ML API integration
+Steps     : Backend calls /predict/:symbol on Flask API
+Expected  : Prediction data correctly formatted and returned to frontend
+Status    :
+
+TC ID     : INT-04
+Test Case : Backend <-> Yahoo Finance
+Steps     : Backend fetches stock data via Yahoo Finance chart API
+Expected  : Live stock prices properly mapped from BSE to BO tickers
+Status    :
+
+TC ID     : INT-05
+Test Case : Backend <-> Tradient News API
+Steps     : Backend fetches news from Tradient API
+Expected  : News correctly cached (5 min) and filtered by company
+Status    :
+
+TC ID     : INT-06
+Test Case : Subscription expiry check
+Steps     : Subscription expires -> User tries to access prediction
+Expected  : User redirected to subscription page
+Status    :
+
+TC ID     : INT-07
+Test Case : MongoDB connection health
+Steps     : Start backend server
+Expected  : "MongoDB connected" logged, health check returns OK
+Status    :
+
+
+================================================================================
+MODULE 12: NON-FUNCTIONAL TESTS
+================================================================================
+
+TC ID     : NF-01
+Test Case : Stock cache (60s TTL)
+Steps     : Fetch stocks -> Wait < 60s -> Fetch again
+Expected  : Second response served from cache
+Status    :
+
+TC ID     : NF-02
+Test Case : News cache (5 min TTL)
+Steps     : Fetch news -> Wait < 5 min -> Fetch again
+Expected  : Second response served from cache
+Status    :
+
+TC ID     : NF-03
+Test Case : Password hashing
+Steps     : Register new user -> Check DB
+Expected  : Password is bcrypt-hashed (12 salt rounds)
+Status    :
+
+TC ID     : NF-04
+Test Case : JWT expiry
+Steps     : Use token after its TTL
+Expected  : 401 - Token is not valid
+Status    :
+
+TC ID     : NF-05
+Test Case : CORS configuration
+Steps     : Request from http://localhost:3000
+Expected  : Allowed (credentials: true)
+Status    :
+
+TC ID     : NF-06
+Test Case : CORS - blocked origin
+Steps     : Request from http://evil.com
+Expected  : Blocked by CORS policy
+Status    :
+
+TC ID     : NF-07
+Test Case : In-flight deduplication
+Steps     : Fire 5 concurrent requests for same ticker
+Expected  : Only 1 external API call made
+Status    :
+
+TC ID     : NF-08
+Test Case : API rate limiting
+Steps     : Many rapid requests to external APIs
+Expected  : Graceful handling - cached/queued responses
+Status    :
+
+TC ID     : NF-09
+Test Case : Server health endpoint
+Steps     : GET /api/health
+Expected  : 200 - { status: "OK", message: "Server is running" }
+Status    :
+
+TC ID     : NF-10
+Test Case : Finnhub debug endpoint
+Steps     : GET /api/debug/finnhub
+Expected  : 200 - Returns AAPL quote data, verifying API key
+Status    :
+
+
+================================================================================
+                           SUMMARY
+================================================================================
+
+  Module                    | Count
+  --------------------------+------
+  Authentication            |  31
+  Stock Data                |  15
+  Predictions               |   9
+  News                      |  10
+  Payments                  |  11
+  Subscriptions             |  10
+  Admin                     |   5
+  Auth Middleware            |   7
+  ML Model API              |  10
+  Frontend UI & Routing     |  17
+  Integration Tests         |   7
+  Non-Functional Tests      |  10
+  --------------------------+------
+  TOTAL                     |  97
+
+================================================================================

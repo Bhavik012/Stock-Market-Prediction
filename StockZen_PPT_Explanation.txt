@@ -1,0 +1,779 @@
+================================================================================
+         STOCKZEN AI-POWERED STOCK PREDICTION PLATFORM
+         POWERPOINT PRESENTATION — DETAILED EXPLANATION
+================================================================================
+
+
+================================================================================
+SLIDE 1: TITLE SLIDE
+================================================================================
+
+Title:       StockZen
+Subtitle:    AI-Powered Stock Price Prediction Platform
+Tagline:     Software Engineering Models & Diagrams
+Tech Stack:  React · Node.js · Python Flask · XGBoost · MongoDB
+Domain:      Indian BSE/NSE Stock Market Analysis
+
+PURPOSE:
+This slide introduces the StockZen project — a full-stack web application that
+uses machine learning (specifically XGBoost gradient-boosted trees) to predict
+next-day stock prices for 11 major Indian BSE-listed companies. The platform
+combines live market data from Yahoo Finance, real-time news sentiment from
+the Tradient API, and technical indicators to deliver AI-driven predictions
+through an intuitive React-based dashboard.
+
+The technology stack consists of:
+  - Frontend:  React.js single-page application (SPA)
+  - Backend:   Node.js with Express.js REST API
+  - ML Engine: Python Flask API serving XGBoost models
+  - Database:  MongoDB Atlas (cloud-hosted)
+  - External:  Yahoo Finance, Tradient News API, Finnhub, Google OAuth
+
+The 11 companies tracked are:
+  Reliance Industries, TCS, Wipro, Infosys, HDFC Bank, ITC Limited,
+  ICICI Bank, State Bank of India, Adani Enterprises, Bharti Airtel,
+  and Tata Motors.
+
+
+================================================================================
+SLIDE 2: PROCESS MODEL — AGILE ITERATIVE DEVELOPMENT
+================================================================================
+
+Title:    Process Model — Agile Iterative Development
+Subtitle: Continuous cycles of planning, building, testing, and feedback
+
+WHAT IS A PROCESS MODEL?
+A process model defines how a software project is planned, developed, tested,
+and delivered. StockZen follows the Agile Iterative model, which breaks the
+project into small, repeatable cycles (sprints) rather than following a rigid
+waterfall approach.
+
+THE SIX PHASES (shown as a circular diagram):
+
+  1. REQUIREMENTS GATHERING
+     - Identify what features users need (dashboard, predictions, payments).
+     - Define which stocks to support (11 Indian BSE companies).
+     - Determine data sources (Yahoo Finance for prices, Tradient for news).
+     - Capture non-functional requirements (response time, caching, security).
+
+  2. SYSTEM DESIGN
+     - Design the 3-tier architecture (React → Node/Flask → MongoDB).
+     - Plan the REST API endpoints (/stocks, /predictions, /news, etc.).
+     - Design the ML pipeline (feature engineering → training → inference).
+     - Plan the database schema (Users, Subscriptions, Payments collections).
+
+  3. IMPLEMENTATION & CODING
+     - Frontend: Build React components (Dashboard, CompanyPage, PredictionPage,
+       Login, Register, PaymentPage, SubscriptionPage).
+     - Backend: Implement Express routes, authentication middleware (JWT +
+       Google OAuth), stock data services, caching layer.
+     - ML Engine: Write train_all_models.py (trains 11 XGBoost models),
+       predict.py (inference), app.py (Flask API server).
+     - Integration: Connect frontend → backend → ML API via REST.
+
+  4. TESTING & VALIDATION
+     - Unit testing of individual components.
+     - Integration testing of API endpoints.
+     - ML model validation using MAE, RMSE, R², Direction Accuracy.
+     - End-to-end testing of the full user flow (login → dashboard →
+       company page → prediction).
+
+  5. DEPLOYMENT
+     - Deploy the three services (React on port 3000, Node on port 5000,
+       Flask on port 5001).
+     - Configure MongoDB Atlas cloud connection.
+     - Set up environment variables (API keys, OAuth credentials).
+     - Verify all external API connections (Yahoo Finance, Tradient, Finnhub).
+
+  6. FEEDBACK & ITERATION
+     - Collect user feedback on prediction accuracy and UI usability.
+     - Identify bugs (e.g., wrong stock prices, ticker mapping issues).
+     - Retrain ML models with updated data.
+     - Iterate back to Requirements for the next sprint cycle.
+
+KEY CHARACTERISTICS OF THE AGILE APPROACH USED:
+  - Sprint-based iterations (2-week sprints)
+  - Continuous integration and testing
+  - Incremental feature delivery (stocks first, then predictions, then payments)
+  - Feedback-driven improvements
+  - Parallel development: ML model training runs alongside backend development
+  - Live data pipelines refreshed daily
+
+
+================================================================================
+SLIDE 3: MATHEMATICAL MODEL — XGBOOST REGRESSION
+================================================================================
+
+Title:    Mathematical Model — XGBoost Regression
+Subtitle: Per-company gradient-boosted tree models trained on 10 years of BSE data
+
+WHAT IS THE MATHEMATICAL MODEL?
+The mathematical model describes the core machine learning algorithm and the
+mathematical formulas used to predict stock prices. StockZen uses XGBoost
+(eXtreme Gradient Boosting), a powerful ensemble learning method that builds
+many decision trees sequentially, where each new tree corrects the errors of
+the previous ones.
+
+24-FEATURE VECTOR (input to the model):
+
+  Market Data Features (5):
+    1. Close  — closing price of the stock
+    2. High   — highest price during the trading day
+    3. Low    — lowest price during the trading day
+    4. Open   — opening price of the stock
+    5. Volume — number of shares traded
+
+  Market Context Features (2):
+    6. Sector Index Close — closing price of the relevant sector index
+       (e.g., ^NSEBANK for banking stocks, ^CNXAUTO for auto stocks)
+    7. Nifty-50 Close — closing price of the Nifty-50 market index (^NSEI),
+       representing overall market sentiment
+
+  Sentiment Feature (1):
+    8. News Sentiment Score — a real-time sentiment score computed from
+       company-specific news articles fetched from the Tradient API.
+       Range: -1.5 (very negative) to +1.5 (very positive).
+       Uses weighted averaging where more recent articles get higher weight.
+
+  Technical Indicator Features (3):
+    9.  RSI (Relative Strength Index, 14-day window)
+        Formula: RSI = 100 - 100 / (1 + RS)
+        where RS = Average Gain / Average Loss over 14 days.
+        RSI > 70 indicates overbought, RSI < 30 indicates oversold.
+
+    10. EMA (Exponential Moving Average, 12-day span)
+        Formula: EMA_t = alpha * P_t + (1 - alpha) * EMA_{t-1}
+        where alpha = 2 / (span + 1) = 2/13 ≈ 0.1538
+        Gives more weight to recent prices than a simple moving average.
+
+    11. MACD (Moving Average Convergence Divergence)
+        Formula: MACD = EMA_12 - EMA_26
+        Positive MACD suggests bullish momentum, negative suggests bearish.
+
+  Lag Features (10):
+    12-21. Lag_1 through Lag_10 — the closing price from 1 to 10 days ago.
+           These capture short-term price memory and trends.
+           For example, Lag_1 = yesterday's close, Lag_5 = close 5 days ago.
+
+  Calendar Features (2):
+    22. Day of Week — 0 (Monday) to 4 (Friday).
+        Markets behave differently on Mondays vs Fridays.
+    23. Month — 1 (January) to 12 (December).
+        Captures seasonal patterns (e.g., budget season, quarterly results).
+
+  Note: During training, the feature columns are named:
+    Close, High, Low, Open, Volume, sector_close, nifty_close, sentiment,
+    rsi, ema, macd, lag_1...lag_10, day_of_week, month
+
+TARGET VARIABLE:
+  Target = Close_{t+1} — the next trading day's closing price.
+  This makes it a regression problem: given today's 24 features, predict
+  tomorrow's closing price.
+
+XGBOOST OBJECTIVE FUNCTION:
+  The model minimises:
+    Obj = Σ L(y_i, ŷ_i) + Σ Ω(f_k)
+  where:
+    - L is the loss function (squared error for regression)
+    - Ω(f_k) = γ·T + ½·λ·‖w‖² is the regularisation term
+    - T = number of leaves in tree k
+    - w = leaf weights
+    - γ and λ control tree complexity (prevent overfitting)
+
+  The prediction is: ŷ = Σ f_k(x) for K additive trees.
+  Each tree is built greedily by finding the best split at each node.
+
+MODEL TRAINING PIPELINE:
+  1. Download 10 years of historical data from Yahoo Finance for each company.
+  2. Download market context data (Infosys, Wipro, Nifty-50 indices).
+  3. Engineer all 24 features + target (next-day close).
+  4. Split data chronologically: 80% train, 20% test (NO shuffling —
+     time series data must preserve order).
+  5. Scale features using StandardScaler (zero mean, unit variance).
+  6. Train XGBoost with early stopping on the test set.
+  7. Default hyperparameters:
+       n_estimators=500, max_depth=6, learning_rate=0.05,
+       subsample=0.8, colsample_bytree=0.8, reg_alpha=0.1, reg_lambda=1.0
+  8. Special tuning for Bharti Airtel:
+       n_estimators=1000, max_depth=8, learning_rate=0.015 (more trees,
+       deeper, slower learning for better accuracy on this volatile stock).
+  9. Save model (.pkl), scaler (.pkl), and metrics (.json) per company.
+
+EVALUATION METRICS:
+  - MAE (Mean Absolute Error): average absolute difference between predicted
+    and actual prices in ₹. Lower is better.
+  - RMSE (Root Mean Squared Error): square root of average squared errors.
+    Penalises large errors more than MAE. Lower is better.
+  - R² Score (Coefficient of Determination): proportion of variance in the
+    target explained by the model. Range 0-1, target > 0.90.
+  - Direction Accuracy: percentage of days where the model correctly predicted
+    whether the price would go UP or DOWN. Target > 50% (better than random).
+
+SENTIMENT ADJUSTMENT:
+  At inference time, the raw XGBoost prediction is adjusted by live news
+  sentiment: adjusted_prediction = raw_prediction × (1 + sentiment_score × 0.005)
+  This means a strongly positive sentiment (score=1.5) would shift the
+  prediction up by +0.75%, and strongly negative sentiment would shift it down.
+
+
+================================================================================
+SLIDE 4: ARCHITECTURAL MODEL — 3-TIER ARCHITECTURE
+================================================================================
+
+Title:    Architectural Model — 3-Tier Architecture
+Subtitle: Presentation ▸ Application ▸ Data
+
+WHAT IS AN ARCHITECTURAL MODEL?
+An architectural model shows the high-level structure of the system — how it
+is divided into major layers or tiers, and how those tiers communicate. StockZen
+follows the classic 3-Tier Architecture pattern.
+
+TIER 1: PRESENTATION TIER (Frontend)
+  Technology: React.js Single-Page Application (SPA)
+  Port: 3000 (development server)
+  Purpose: Everything the user sees and interacts with.
+
+  Components:
+    - Dashboard (Dashboard.js):
+        Displays a grid of 11 stock cards with live prices, change percentages,
+        sparkline mini-charts, and watchlist toggle buttons. Auto-refreshes
+        every 60 seconds. Shows company names, sectors, and price trends.
+
+    - CompanyPage (CompanyPage.js):
+        Detailed view for a single stock. Includes interactive price charts
+        (using Recharts library with LineChart and BarChart), company stats
+        (open, high, low, volume, market cap), news feed, and a button to
+        access AI predictions (requires subscription).
+
+    - PredictionPage (PredictionPage.js):
+        Shows the AI prediction result: current price, target price, expected
+        return percentage, risk level, confidence score, and analysis factors
+        (Technical Analysis, News Sentiment, Market Context, AI Confidence).
+
+    - Auth pages (Login.js, Register.js, AuthSuccess.js):
+        User registration with email/OTP verification, login with
+        email/password, and Google OAuth login flow.
+
+    - PaymentPage & SubscriptionPage:
+        Subscription management (Free/Premium plans) and payment processing.
+
+    - Services layer (api.js, stockData.js, auth.js):
+        Axios HTTP client configured with base URL, JWT token interceptors,
+        and API wrapper functions for all backend endpoints.
+
+TIER 2: APPLICATION TIER (Backend)
+  This tier contains TWO servers that work together:
+
+  SERVER A: Node.js / Express.js (port 5000)
+    Purpose: Main REST API gateway, authentication, business logic.
+
+    Routes:
+      /api/stocks/popular    — Returns live prices for all 11 stocks
+      /api/stocks/:symbol    — Returns live price for a single stock
+      /api/stocks/search/:q  — Searches known BSE symbols
+      /api/predictions/:sym  — Proxies prediction request to Python API
+      /api/news/:symbol      — Fetches company-specific news
+      /api/auth/*            — Registration, login, OTP, Google OAuth
+      /api/payments/*        — Payment processing and history
+      /api/subscription/*    — Subscription CRUD and cancellation
+      /api/health            — Health check endpoint
+
+    Middleware:
+      auth.js — JWT token verification middleware. Validates the Bearer
+      token on protected routes and attaches user info to the request.
+
+    Key architectural decisions in stocks.js:
+      - Unified in-memory cache (Map): 60-second TTL. Shared between
+        /popular and /:symbol routes so prices are always consistent.
+      - In-flight deduplication (Map): If two requests for the same symbol
+        arrive simultaneously, the second one reuses the first's promise
+        instead of making a duplicate API call.
+      - BSE-to-Yahoo ticker mapping: Converts display symbols (RELIANCE.BSE)
+        to Yahoo Finance tickers (RELIANCE.BO).
+      - Cascading data sources: Yahoo Finance (primary) → Finnhub (fallback).
+
+  SERVER B: Python Flask (port 5001)
+    Purpose: Machine learning inference and live data fetching.
+
+    Endpoints:
+      /predict/<symbol>  — Loads the per-company XGBoost model, fetches
+                           live market data, engineers 24 features, runs
+                           prediction, applies sentiment adjustment,
+                           returns predicted price + confidence + sentiment.
+      /quote/<symbol>    — Fetches live OHLCV data from Yahoo Finance and
+                           returns current price, change, high, low, volume.
+      /health            — Returns API status.
+
+    Internal modules:
+      predict.py — Contains all feature engineering logic, model loading,
+                   Yahoo Finance data fetching, and sentiment analysis.
+      Model cache — Keeps loaded XGBoost models in memory (MODEL_CACHE dict)
+                    to avoid reloading .pkl files from disk on every request.
+
+TIER 3: DATA TIER
+  This tier contains all data storage and external data sources.
+
+  MongoDB Atlas (cloud-hosted):
+    - Users collection: name, email, password hash, googleId, isVerified
+    - Subscriptions collection: plan type (free/premium), status, dates
+    - Payments collection: payment records, amounts, timestamps
+
+  Yahoo Finance API (v8 chart endpoint):
+    - Primary data source for live stock prices
+    - Provides OHLCV (Open, High, Low, Close, Volume) data
+    - Historical data for chart rendering and ML training
+    - Uses .BO suffix for BSE-listed stocks
+
+  Tradient API:
+    - Real-time market news feed for Indian stocks
+    - Provides sentiment labels per article (very positive → very negative)
+    - Used by the ML engine to compute company-specific sentiment scores
+
+  Finnhub API:
+    - Fallback data source for stock quotes
+    - Used when Yahoo Finance is unavailable or rate-limited
+
+  Google OAuth:
+    - OAuth 2.0 authentication provider
+    - Provides user profile data and verified email
+
+DATA FLOW (end-to-end):
+  User opens browser → React SPA loads → Axios sends request with JWT token →
+  Node.js validates JWT → Route handler checks cache → If cache miss, fetches
+  from Yahoo Finance / Python API → Python API loads model, fetches data,
+  engineers features, runs prediction → Response flows back through Node.js →
+  React updates the UI with new data.
+
+
+================================================================================
+SLIDE 5: COMPONENT DIAGRAM
+================================================================================
+
+Title:    Component Diagram
+Subtitle: Major software components and their dependencies
+
+WHAT IS A COMPONENT DIAGRAM?
+A component diagram shows the internal software modules/components and how
+they depend on each other. Unlike the architectural model (which shows layers),
+this shows the actual code components and their relationships.
+
+COMPONENT GROUP 1: FRONTEND (React SPA)
+  Location: frontend/src/
+
+  Page Components:
+    - Dashboard.js — Main stock listing page with 11 live stock cards.
+      Imports: getPopularStocks from stockData.js
+      Features: auto-refresh, watchlist, sparkline charts, sector labels.
+
+    - CompanyPage.js — Individual stock detail page.
+      Imports: getStockData from stockData.js, newsAPI from api.js
+      Features: Recharts price chart (LineChart), volume bar chart, stats
+      panel, news feed, prediction access button.
+
+    - PredictionPage.js — AI prediction results display.
+      Imports: predictionsAPI from api.js
+      Features: prediction factors, confidence meter, sentiment display.
+
+    - Login.js / Register.js — Authentication forms.
+      Imports: authAPI from api.js
+      Features: email/password login, Google OAuth redirect, OTP verification.
+
+    - PaymentPage.js — Payment processing.
+      Imports: paymentAPI from api.js
+
+    - SubscriptionPage.js — Plan selection and management.
+      Imports: subscriptionAPI from api.js
+
+  Service Components:
+    - api.js — Central Axios instance with:
+        Base URL configuration (localhost:5000/api)
+        JWT token interceptor (auto-attaches Authorization header)
+        401 response interceptor (auto-logout on token expiry)
+        All API wrapper functions (authAPI, stocksAPI, predictionsAPI,
+        subscriptionAPI, paymentAPI, newsAPI)
+
+    - stockData.js — Stock-specific data fetching service.
+        getPopularStocks() — calls /stocks/popular
+        getStockData(symbol) — calls /stocks/:symbol
+
+    - auth.js — Authentication utility functions.
+
+  Context Providers:
+    - AuthContext.js — React Context for auth state management.
+    - ThemeContext.js — React Context for dark/light theme toggling.
+
+COMPONENT GROUP 2: BACKEND EXPRESS ROUTES
+  Location: Backend/routes/
+
+    - stocks.js — The most complex route. Contains:
+        In-memory cache (stockCache Map, 60s TTL)
+        In-flight deduplication (inFlight Map)
+        BSE_TO_YF ticker mapping object
+        fetchFromYahoo() — Yahoo Finance v8 chart API caller
+        fetchFromPython() — Python API quote caller
+        fetchSymbol() — Master fetch with cascade (Yahoo → Finnhub)
+        GET /popular — Returns all 11 stocks
+        GET /search/:query — Search among known symbols
+        GET /:symbol — Returns single stock data
+
+    - predictions.js — Proxies prediction requests to Python Flask API.
+        GET /:symbol — Calls Python API /predict/:symbol, formats response
+        with sentiment data, risk level, expected return, analysis factors.
+
+    - news.js — Fetches company-specific news from Tradient API.
+        Uses COMPANY_SEARCH_MAP for company-to-news matching.
+
+    - auth.js — Authentication routes.
+        POST /register — User registration with OTP email
+        POST /verify-otp — OTP verification
+        POST /login — Email/password login with JWT generation
+        GET /google — Google OAuth initiation
+        GET /google/callback — Google OAuth callback
+        GET /me — Get current user profile
+        GET /verify-token — Validate JWT token
+
+    - payments.js — Payment processing routes.
+    - subscription.js — Subscription management routes.
+    - admin.js — Admin panel routes.
+
+COMPONENT GROUP 3: BACKEND SERVICES
+  Location: Backend/services/
+
+    - stockDataService.js — Alpha Vantage API integration (legacy).
+        getRealTimePrice() — Fetches from Alpha Vantage GLOBAL_QUOTE
+        getHistoricalData() — Fetches time series data
+        getMockData() — Fallback mock data for 10 US stocks
+        searchStocks() — Symbol search via Alpha Vantage
+
+    - finnhubService.js — Finnhub API integration.
+        getRealTimePrice() — Fetches quote from Finnhub API
+        Used as the last-resort fallback when Yahoo Finance fails.
+
+    - yahooFinanceService.js — Yahoo Finance service (if present).
+
+COMPONENT GROUP 4: BACKEND MIDDLEWARE
+  Location: Backend/middleware/
+
+    - auth.js — JWT authentication middleware.
+        Extracts Bearer token from Authorization header.
+        Verifies token with jsonwebtoken library.
+        Attaches decoded user data to req.user.
+        Returns 401 if token is missing or invalid.
+
+COMPONENT GROUP 5: DATABASE MODELS
+  Location: Backend/models/
+
+    - User.js — Mongoose schema for users.
+        Fields: name, email, password (hashed), googleId, isVerified, otp
+    - Subscription.js — Mongoose schema for subscriptions.
+        Fields: userId, plan, status, startDate, endDate
+    - Stock.js — Mongoose schema for stock metadata.
+
+COMPONENT GROUP 6: ML ENGINE (Python)
+  Location: ml-model/
+
+    - app.py — Flask API server (port 5001).
+        /predict/<symbol> — Full prediction pipeline:
+          1. Map BSE ticker to Yahoo Finance ticker
+          2. Load cached XGBoost model + scaler
+          3. Fetch live news sentiment from Tradient API
+          4. Fetch live market data from Yahoo Finance
+          5. Engineer 24 features with real sentiment
+          6. Scale features with StandardScaler
+          7. Run XGBoost prediction
+          8. Apply sentiment adjustment (±0.5% max)
+          9. Return JSON with prediction, confidence, sentiment
+
+        /quote/<symbol> — Live price endpoint:
+          1. Map ticker
+          2. Fetch 200 days from Yahoo Finance
+          3. Return latest OHLCV + change data
+
+        /health — Status check
+
+    - predict.py — Core ML inference module.
+        BSE_TO_BO_MAP — Ticker mapping dictionary (11 entries)
+        SECTOR_MAP — Maps stocks to their sector indices
+        COMPANY_SEARCH_MAP — Maps stock symbols to news search keywords
+        FEATURE_COLS — List of 24 feature column names
+        calculate_rsi() — RSI technical indicator computation
+        calculate_ema() — Exponential Moving Average computation
+        calculate_macd() — MACD indicator computation
+        fetch_close_series() — Download close prices for a ticker
+        get_data() — Full data fetch (stock + sector + Nifty context)
+        prepare_features() — Feature engineering pipeline
+        load_model_for_symbol() — Load .pkl model + scaler with fallback
+        fetch_news_sentiment() — Tradient API news sentiment scoring
+
+    - train_all_models.py — Model training script.
+        Downloads 10 years of data for each of 11 companies.
+        Engineers features (same 24 as predict.py).
+        Trains XGBoost with 80/20 time-series split.
+        Saves model.pkl, scaler.pkl, metrics.json per company.
+        Special hyperparameters for Bharti Airtel.
+
+COMPONENT GROUP 7: TRAINED MODELS
+  Location: model/
+
+    - <company>_model.pkl — Serialised XGBoost model (11 files)
+    - <company>_scaler.pkl — Serialised StandardScaler (11 files)
+    - <company>_metrics.json — Training evaluation metrics (11 files)
+    - training_summary.json — Overall training run summary
+    - backend_stock_model.pkl — Fallback model (original TCS model)
+    - backend_scaler.pkl — Fallback scaler
+
+DEPENDENCY ARROWS:
+  Frontend → Backend Routes (via HTTP REST)
+  Backend Routes → Backend Services (imports)
+  Backend Routes → Python ML API (via HTTP REST)
+  Backend Routes → Database Models (via Mongoose)
+  Backend Routes → Middleware (via Express middleware chain)
+  Python ML API → predict.py (Python imports)
+  predict.py → Trained Models (file I/O with joblib)
+  Services → External APIs (HTTP requests)
+
+
+================================================================================
+SLIDE 6: DEPLOYMENT DIAGRAM
+================================================================================
+
+Title:    Deployment Diagram
+Subtitle: Physical / logical nodes and communication links
+
+WHAT IS A DEPLOYMENT DIAGRAM?
+A deployment diagram shows where software components are physically deployed —
+which servers/devices run which parts of the application, and how they
+communicate over the network.
+
+NODE 1: CLIENT BROWSER («device»)
+  What runs here: React SPA (Single Page Application)
+  Port: 3000 (development server via npm start)
+  Technology: HTML/CSS/JavaScript bundle served by React dev server
+  Local storage: JWT authentication token, user profile data
+  Communication: Sends HTTP/REST requests to Node.js backend
+  Libraries: Axios (HTTP client), Recharts (charts), React Router (navigation)
+
+  The browser downloads the compiled React bundle once, then all subsequent
+  interactions happen via AJAX/REST calls to the backend without full page
+  reloads (SPA behaviour).
+
+NODE 2: NODE.JS APPLICATION SERVER («server»)
+  What runs here: Express.js REST API
+  Port: 5000
+  Technology: Node.js runtime with Express framework
+  Authentication: Passport.js (Google OAuth strategy) + JWT tokens
+  Session management: express-session with cookie-based sessions
+  Communication:
+    - Receives HTTP/REST requests from the browser (port 3000)
+    - Sends HTTP/REST requests to Python Flask API (port 5001)
+    - Connects to MongoDB Atlas via Mongoose driver
+    - Makes HTTP requests to Yahoo Finance, Finnhub, Tradient APIs
+
+  This server acts as the central API gateway. All frontend requests go through
+  it. It handles authentication, caching, and routes requests to the appropriate
+  data source (cache, database, external API, or ML engine).
+
+NODE 3: PYTHON FLASK ML SERVER («server»)
+  What runs here: Flask API for machine learning inference
+  Port: 5001
+  Technology: Python with Flask, XGBoost, scikit-learn, yfinance, pandas
+  Model cache: In-memory dictionary (MODEL_CACHE) storing loaded models
+  Communication:
+    - Receives HTTP requests from Node.js backend
+    - Fetches data from Yahoo Finance (yfinance library)
+    - Fetches news from Tradient API (requests library)
+
+  This server loads pre-trained XGBoost models from .pkl files on first request,
+  caches them in memory, and reuses them for subsequent predictions. Each
+  prediction requires fetching ~200 days of live data from Yahoo Finance.
+
+NODE 4: MONGODB ATLAS («cloud»)
+  What runs here: MongoDB database (cloud-hosted)
+  Connection: Mongoose ODM driver over TLS
+  Collections:
+    - Users: user accounts, passwords, Google IDs, verification status
+    - Subscriptions: plan type, status, start/end dates
+    - Payments: transaction records, amounts, timestamps
+
+  MongoDB Atlas is a cloud-hosted database service. The connection string is
+  stored in the .env file as MONGODB_URI. Mongoose provides schema validation
+  and query building.
+
+NODE 5: YAHOO FINANCE API («external»)
+  Protocol: HTTPS
+  Endpoint: query1.finance.yahoo.com/v8/finance/chart/<ticker>
+  Data provided: OHLCV data, previous close, market cap, day ranges
+  Ticker format: .BO suffix for BSE stocks (e.g., RELIANCE.BO)
+  Rate limits: Unofficial API, subject to throttling
+  Used by: Both Node.js (stocks.js) and Python (yfinance library)
+
+NODE 6: TRADIENT API («external»)
+  Protocol: HTTPS
+  Endpoint: api.tradient.org/v1/api/market/news
+  Data provided: Indian market news articles with sentiment labels
+  Sentiment labels: very positive, positive, somewhat positive, neutral,
+                    somewhat negative, negative, very negative
+  Used by: Python ML API (for prediction sentiment), Node.js (for news feed)
+
+NODE 7: GOOGLE OAUTH («external»)
+  Protocol: HTTPS (OAuth 2.0)
+  Data provided: User profile (name, email, Google ID)
+  Flow: Browser redirects to Google → User grants permission → Google
+        redirects back to /api/auth/google/callback with auth code →
+        Node.js exchanges code for user profile → Creates/links user account
+  Used by: Node.js backend (Passport.js GoogleStrategy)
+
+COMMUNICATION LINKS:
+  Browser ←→ Node.js:     HTTP/REST over port 5000 (JSON payloads, JWT auth)
+  Node.js ←→ Flask:       HTTP/REST over port 5001 (JSON payloads)
+  Node.js ←→ MongoDB:     Mongoose driver over TLS (MongoDB wire protocol)
+  Node.js → Yahoo:        HTTPS GET requests (JSON response)
+  Node.js → Tradient:     HTTPS GET requests (JSON response)
+  Flask → Yahoo:          yfinance library (HTTPS internally)
+  Flask → Tradient:       requests library (HTTPS GET)
+  Browser → Google OAuth:  HTTPS redirect flow (OAuth 2.0)
+  Node.js → Google OAuth:  HTTPS token exchange
+
+
+================================================================================
+SLIDE 7: NP-COMPLETENESS & COMPUTATIONAL COMPLEXITY
+================================================================================
+
+Title:    NP-Completeness & Computational Complexity
+Subtitle: How StockZen's sub-problems relate to NP-hard problems and
+          tractable approximations
+
+WHAT IS NP-COMPLETENESS?
+NP-Complete problems are a class of computational problems that are:
+  1. In NP — a solution can be verified in polynomial time
+  2. NP-hard — at least as hard as the hardest problems in NP
+No known polynomial-time algorithm exists for NP-complete problems. They
+require exponential time to solve exactly as input size grows.
+
+StockZen encounters several sub-problems that are NP-hard in their general
+form, but uses approximation strategies to remain computationally tractable.
+
+SUB-PROBLEM 1: STOCK PRICE PREDICTION ≈ INTRACTABLE
+  The general problem of exactly predicting future stock prices is
+  computationally infeasible. According to the Efficient Market Hypothesis
+  (EMH), stock prices incorporate all available information, making perfect
+  prediction impossible.
+
+  The search space of all possible market states grows exponentially:
+    - 11 stocks × hundreds of influencing factors × millions of market
+      participants = combinatorial explosion of possible states.
+    - Even with just the 24 features used, the continuous feature space
+      is infinite.
+
+  StockZen's approximation:
+    - Uses XGBoost regression (a greedy heuristic) instead of exhaustive
+      search over all possible market states.
+    - The model learns patterns from 10 years of historical data and
+      generalises to predict the next day — not the exact future.
+    - Prediction accuracy (R² > 0.90) is good enough for practical use
+      even though perfect prediction is impossible.
+
+SUB-PROBLEM 2: PORTFOLIO OPTIMISATION ≈ 0/1 KNAPSACK PROBLEM (NP-HARD)
+  The problem: Given n stocks, select a subset that maximises expected
+  returns while staying within a risk budget (constraint).
+
+  This directly reduces to the 0/1 Knapsack Problem:
+    - Items = stocks
+    - Value = expected return
+    - Weight = risk level
+    - Capacity = maximum acceptable risk
+
+  The 0/1 Knapsack Problem is NP-hard — no polynomial-time algorithm exists
+  for the general case. With n items, there are 2^n possible subsets to
+  evaluate.
+
+  StockZen's approximation:
+    - Rather than solving the full optimisation, StockZen ranks all 11
+      stocks by their predicted return percentage and displays them on the
+      dashboard sorted by performance.
+    - The risk classification is a simple heuristic:
+        return > 5% → High risk
+        return > 2% → Medium risk
+        otherwise   → Low risk
+    - This greedy approach runs in O(n log n) time (sorting) instead of
+      O(2^n) for exact knapsack.
+
+SUB-PROBLEM 3: HYPERPARAMETER TUNING ≈ COMBINATORIAL SEARCH (NP-HARD)
+  The problem: Find the optimal combination of XGBoost hyperparameters:
+    - n_estimators: number of trees (e.g., 100 to 2000)
+    - max_depth: maximum tree depth (e.g., 3 to 12)
+    - learning_rate: step size (e.g., 0.001 to 0.3)
+    - subsample: fraction of data per tree (e.g., 0.5 to 1.0)
+    - colsample_bytree: fraction of features per tree
+    - reg_alpha: L1 regularisation
+    - reg_lambda: L2 regularisation
+
+  The search space is the Cartesian product of all parameter ranges.
+  Even with just 10 values per parameter and 7 parameters:
+    10^7 = 10,000,000 combinations to evaluate.
+  Each evaluation requires training a full model (expensive).
+
+  This is equivalent to a combinatorial optimisation problem where we want
+  to find the point in a high-dimensional discrete space that minimises
+  validation error — which is NP-hard in general.
+
+  StockZen's approximation:
+    - Uses a fixed set of expert-chosen hyperparameters rather than
+      exhaustive search.
+    - Special tuning for Bharti Airtel was done manually (1000 estimators,
+      depth=8, lr=0.015) based on observed volatility.
+    - Early stopping prevents unnecessary computation when validation
+      error stops improving.
+
+SUB-PROBLEM 4: FEATURE SELECTION ≈ NP-HARD
+  The problem: Given a pool of potential features, select the subset that
+  maximises model performance.
+
+  With 24 available features, there are 2^24 = 16,777,216 possible feature
+  subsets. Evaluating each subset requires training and testing a model.
+  The optimal feature subset selection problem is NP-hard.
+
+  StockZen's approximation:
+    - Uses a fixed, domain-expert-selected set of 24 features based on
+      financial domain knowledge.
+    - XGBoost's internal feature importance mechanism (via greedy split
+      finding) automatically identifies which features are most useful
+      during training, effectively performing implicit feature selection.
+    - The greedy split-finding algorithm at each tree node evaluates all
+      features and picks the best split in O(n × d) time per node, where
+      n = samples and d = features. This is polynomial, not exponential.
+
+WHY STOCKZEN REMAINS TRACTABLE (runs in reasonable time):
+
+  Despite the underlying NP-hard sub-problems, StockZen achieves practical
+  performance through these strategies:
+
+  1. Greedy Tree Splitting: XGBoost uses greedy best-first split finding.
+     Time complexity: O(n × d × K) per training run, where:
+       n = number of training samples (~2000 per company)
+       d = number of features (24)
+       K = number of trees (500 or 1000)
+     This is polynomial, not exponential.
+
+  2. Fixed Feature Vector: The 24-feature design avoids combinatorial feature
+     search at inference time. Feature engineering runs in O(n) time.
+
+  3. In-Memory Caching: 60-second TTL cache + in-flight deduplication
+     reduces external API calls. Cache lookup is O(1).
+
+  4. Embarrassingly Parallel Training: 11 independent per-company models
+     can be trained in parallel. No inter-model dependencies.
+
+  5. Heuristic Sentiment Scoring: Instead of running a full NLP pipeline
+     (which could be NP-hard for optimal parsing), StockZen uses a simple
+     dictionary-based weighted average. Runs in O(k) time where k =
+     number of news articles (typically < 20).
+
+  6. Approximate ML Instead of Exact Optimisation: The entire ML approach
+     is fundamentally an approximation — we don't solve for the exact
+     optimal prediction, we learn a "good enough" function from data.
+
+
+================================================================================
+END OF PRESENTATION EXPLANATION
+================================================================================

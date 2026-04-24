@@ -1,0 +1,123 @@
+[
+  {
+    "ticker": "RELIANCE.BO",
+    "name": "Reliance Industries",
+    "accuracy_pct": 97.6,
+    "MAPE": 2.4,
+    "MAE": 32.95,
+    "RMSE": 41.9,
+    "R2": -0.513,
+    "Direction_Accuracy": 24.1,
+    "eval_days": 30
+  },
+  {
+    "ticker": "TCS.BO",
+    "name": "Tata Consultancy Services",
+    "accuracy_pct": 98.36,
+    "MAPE": 1.64,
+    "MAE": 40.64,
+    "RMSE": 46.02,
+    "R2": 0.6781,
+    "Direction_Accuracy": 62.1,
+    "eval_days": 30
+  },
+  {
+    "ticker": "WIPRO.BO",
+    "name": "Wipro",
+    "accuracy_pct": 92.36,
+    "MAPE": 7.64,
+    "MAE": 15.21,
+    "RMSE": 16.43,
+    "R2": -5.5599,
+    "Direction_Accuracy": 65.5,
+    "eval_days": 30
+  },
+  {
+    "ticker": "INFY.BO",
+    "name": "Infosys",
+    "accuracy_pct": 98.38,
+    "MAPE": 1.62,
+    "MAE": 20.84,
+    "RMSE": 23.92,
+    "R2": 0.3921,
+    "Direction_Accuracy": 41.4,
+    "eval_days": 30
+  },
+  {
+    "ticker": "HDFCBANK.BO",
+    "name": "HDFC Bank",
+    "accuracy_pct": 97.99,
+    "MAPE": 2.01,
+    "MAE": 15.99,
+    "RMSE": 21.1,
+    "R2": 0.7376,
+    "Direction_Accuracy": 55.2,
+    "eval_days": 30
+  },
+  {
+    "ticker": "ITC.BO",
+    "name": "ITC Limited",
+    "accuracy_pct": 99.12,
+    "MAPE": 0.88,
+    "MAE": 2.63,
+    "RMSE": 3.49,
+    "R2": 0.7485,
+    "Direction_Accuracy": 51.7,
+    "eval_days": 30
+  },
+  {
+    "ticker": "ICICIBANK.BO",
+    "name": "ICICI Bank",
+    "accuracy_pct": 98.2,
+    "MAPE": 1.8,
+    "MAE": 23.32,
+    "RMSE": 30.91,
+    "R2": 0.6046,
+    "Direction_Accuracy": 62.1,
+    "eval_days": 30
+  },
+  {
+    "ticker": "SBIN.BO",
+    "name": "State Bank of India",
+    "accuracy_pct": 97.95,
+    "MAPE": 2.05,
+    "MAE": 21.82,
+    "RMSE": 25.54,
+    "R2": 0.7138,
+    "Direction_Accuracy": 44.8,
+    "eval_days": 30
+  },
+  {
+    "ticker": "ADANIENT.BO",
+    "name": "Adani Enterprises",
+    "accuracy_pct": 95.3,
+    "MAPE": 4.7,
+    "MAE": 91.41,
+    "RMSE": 108.86,
+    "R2": 0.1405,
+    "Direction_Accuracy": 48.3,
+    "eval_days": 30
+  },
+  {
+    "ticker": "BHARTIARTL.BO",
+    "name": "Bharti Airtel",
+    "accuracy_pct": 98.72,
+    "MAPE": 1.28,
+    "MAE": 23.39,
+    "RMSE": 30.95,
+    "R2": 0.2056,
+    "Direction_Accuracy": 37.9,
+    "eval_days": 30
+  },
+  {
+    "ticker": "TMPV.BO",
+    "name": "Tata Motors Passenger",
+    "accuracy_pct": 92.01,
+    "MAPE": 7.99,
+    "MAE": 25.91,
+    "RMSE": 27.72,
+    "R2": -0.7901,
+    "Direction_Accuracy": 51.7,
+    "eval_days": 30
+  }
+]
