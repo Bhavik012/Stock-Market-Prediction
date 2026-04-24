@@ -4,6 +4,15 @@ __pycache__/
 
 # Dataset (too large for GitHub)
 Dataset/
+
+# Documentation & Presentations
+StockZen_PPT_Explanation.txt
+StockZen_Project_PPT.pptx
+StockZen_Project_PPT_v2.pptx
+StockZen_Project_PPT_v3.pptx
+StockZen_Test_Cases.md
+StockZen_Test_Cases.txt
+generate_ppt.py
 *.pyc
 *.pyo
 
